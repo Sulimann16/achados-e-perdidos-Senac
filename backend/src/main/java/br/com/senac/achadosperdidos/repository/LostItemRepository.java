@@ -1,3 +1,4 @@
+
 package br.com.senac.achadosperdidos.repository;
 
 import br.com.senac.achadosperdidos.model.LostItem;
@@ -18,13 +19,16 @@ public class LostItemRepository {
     public LostItem save(LostItem item) {
         Long id = jdbcTemplate.queryForObject(
             """
-            INSERT INTO lost_items (name, description, location, lost_date, status)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO lost_items
+            (name, description, type, color, location, lost_date, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             RETURNING id
             """,
             Long.class,
             item.getName(),
             item.getDescription(),
+            item.getType(),
+            item.getColor(),
             item.getLocation(),
             item.getLostDate(),
             item.getStatus()
@@ -34,7 +38,11 @@ public class LostItemRepository {
         return item;
     }
 
-    public List<LostItem> findAll(String search, String location, String status) {
+    
+public List<LostItem> findAll(
+        String search, String location, String status,
+        String type, String color) {
+
     return jdbcTemplate.query(
         """
         SELECT * FROM lost_items
@@ -51,19 +59,32 @@ public class LostItemRepository {
             ? IS NULL OR
             UPPER(status) = UPPER(?)
         )
+        AND (
+            ? IS NULL OR
+            LOWER(type) = LOWER(?)
+        )
+        AND (
+            ? IS NULL OR
+            LOWER(color) = LOWER(?)
+        )
         ORDER BY id DESC
         """,
         (rs, rowNum) -> new LostItem(
             rs.getLong("id"),
             rs.getString("name"),
             rs.getString("description"),
+            rs.getString("type"),
+            rs.getString("color"),
             rs.getString("location"),
             rs.getString("lost_date"),
             rs.getString("status")
         ),
         search, search, search,
         location, location,
-        status, status
-     );
-    }
+        status, status,
+        type, type,
+        color, color
+    );
+}
+
 }

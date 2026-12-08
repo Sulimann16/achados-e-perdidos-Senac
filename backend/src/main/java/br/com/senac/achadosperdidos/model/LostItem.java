@@ -1,3 +1,4 @@
+
 package br.com.senac.achadosperdidos.model;
 
 public class LostItem {
@@ -5,6 +6,8 @@ public class LostItem {
     private Long id;
     private String name;
     private String description;
+    private String type;
+    private String color;
     private String location;
     private String lostDate;
     private String status;
@@ -13,10 +16,13 @@ public class LostItem {
     }
 
     public LostItem(Long id, String name, String description,
-                    String location, String lostDate, String status) {
+                    String type, String color, String location,
+                    String lostDate, String status) {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.type = type;
+        this.color = color;
         this.location = location;
         this.lostDate = lostDate;
         this.status = status;
@@ -44,6 +50,22 @@ public class LostItem {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
     }
 
     public String getLocation() {

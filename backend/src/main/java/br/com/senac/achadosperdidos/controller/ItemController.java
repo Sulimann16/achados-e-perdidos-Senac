@@ -27,10 +27,14 @@ public class ItemController {
 
     @GetMapping
     public List<Item> findAll(
-        @RequestParam(required = false) String search,
-        @RequestParam(required = false) String location,
-        @RequestParam(required = false) String status) {
+    @RequestParam(required = false) String search,
+    @RequestParam(required = false) String location,
+    @RequestParam(required = false) String status,
+    @RequestParam(required = false) String type,
+    @RequestParam(required = false) String color) {
 
-    return itemRepository.findAll(search, location, status);
-    }
+    return itemRepository.findAll(
+        search, location, status, type, color
+    );
+}
 }
