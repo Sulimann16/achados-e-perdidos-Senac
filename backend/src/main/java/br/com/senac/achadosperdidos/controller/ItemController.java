@@ -1,7 +1,9 @@
 package br.com.senac.achadosperdidos.controller;
 
+import br.com.senac.achadosperdidos.dto.StatusUpdateRequest;
 import br.com.senac.achadosperdidos.model.Item;
-import br.com.senac.achadosperdidos.repository.ItemRepository;
+import br.com.senac.achadosperdidos.service.ItemService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,31 +12,38 @@ import java.util.List;
 @RequestMapping("/api/items")
 public class ItemController {
 
-    private final ItemRepository itemRepository;
+    private final ItemService itemService;
 
-    public ItemController(ItemRepository itemRepository) {
-        this.itemRepository = itemRepository;
+    public ItemController(ItemService itemService) {
+        this.itemService = itemService;
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public Item create(@RequestBody Item item) {
-        if (item.getStatus() == null || item.getStatus().isBlank()) {
-            item.setStatus("FOUND");
-        }
+        return itemService.create(item);
+    }
 
-        return itemRepository.save(item);
+    @GetMapping("/{id}")
+    public Item findById(@PathVariable Long id) {
+        return itemService.findById(id);
+    }
+
+    @PatchMapping("/{id}/status")
+    public Item updateStatus(
+            @PathVariable Long id,
+            @RequestBody StatusUpdateRequest request) {
+        return itemService.updateStatus(id, request.status());
     }
 
     @GetMapping
     public List<Item> findAll(
-    @RequestParam(required = false) String search,
-    @RequestParam(required = false) String location,
-    @RequestParam(required = false) String status,
-    @RequestParam(required = false) String type,
-    @RequestParam(required = false) String color) {
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String color) {
 
-    return itemRepository.findAll(
-        search, location, status, type, color
-    );
-}
+        return itemService.findAll(search, location, status, type, color);
+    }
 }
