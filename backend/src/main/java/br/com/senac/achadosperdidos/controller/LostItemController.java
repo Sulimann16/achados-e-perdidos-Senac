@@ -1,7 +1,8 @@
 package br.com.senac.achadosperdidos.controller;
 
 import br.com.senac.achadosperdidos.model.LostItem;
-import br.com.senac.achadosperdidos.repository.LostItemRepository;
+import br.com.senac.achadosperdidos.service.LostItemService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,55 +11,31 @@ import java.util.List;
 @RequestMapping("/api/lost-items")
 public class LostItemController {
 
-    private final LostItemRepository lostItemRepository;
+    private final LostItemService lostItemService;
 
-    public LostItemController(LostItemRepository lostItemRepository) {
-        this.lostItemRepository = lostItemRepository;
+    public LostItemController(LostItemService lostItemService) {
+        this.lostItemService = lostItemService;
     }
 
     @PostMapping
-public LostItem create(@RequestBody LostItem item) {
-
-    if (item.getName() == null || item.getName().isBlank()) {
-        throw new org.springframework.web.server.ResponseStatusException(
-            org.springframework.http.HttpStatus.BAD_REQUEST,
-            "O nome do objeto é obrigatório."
-        );
+    @ResponseStatus(HttpStatus.CREATED)
+    public LostItem create(@RequestBody LostItem item) {
+        return lostItemService.create(item);
     }
 
-    if (item.getLocation() == null || item.getLocation().isBlank()) {
-        throw new org.springframework.web.server.ResponseStatusException(
-            org.springframework.http.HttpStatus.BAD_REQUEST,
-            "O local da perda é obrigatório."
-        );
+    @GetMapping("/{id}")
+    public LostItem findById(@PathVariable Long id) {
+        return lostItemService.findById(id);
     }
 
-    if (item.getLostDate() == null || item.getLostDate().isBlank()) {
-        throw new org.springframework.web.server.ResponseStatusException(
-            org.springframework.http.HttpStatus.BAD_REQUEST,
-            "A data da perda é obrigatória."
-        );
+    @GetMapping
+    public List<LostItem> findAll(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String color) {
+
+        return lostItemService.findAll(search, location, status, type, color);
     }
-
-    if (item.getStatus() == null || item.getStatus().isBlank()) {
-        item.setStatus("LOST");
-    }
-
-    return lostItemRepository.save(item);
-}
-
-    
-@GetMapping
-public List<LostItem> findAll(
-    @RequestParam(required = false) String search,
-    @RequestParam(required = false) String location,
-    @RequestParam(required = false) String status,
-    @RequestParam(required = false) String type,
-    @RequestParam(required = false) String color) {
-
-    return lostItemRepository.findAll(
-        search, location, status, type, color
-    );
-}
-
 }
